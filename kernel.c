@@ -179,9 +179,9 @@ static void secondary_hart_kernel(uint64_t hart_id)
 
 void kernel_main(uint64_t hart_id)
 {
-    uart_putstr_direct("Hart id: ");
-    uart_putuint64(hart_id);
-    uart_putline("");
+    // uart_putstr_direct("Hart id: ");
+    // uart_putuint64(hart_id);
+    // uart_putline("");
     
     if (hart_id == MAIN_HARTID) {
         uart_putline("Uppp");
