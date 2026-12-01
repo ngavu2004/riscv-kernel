@@ -17,13 +17,13 @@ _entry:
         sb      t4, 0(t3)
 
         # register mtrap handler
-        la      t0, mtrap_handler
+        la      t0, mtrap_vector
         csrw    mtvec, t0
         li      t4, 'b'
         sb      t4, 0(t3)
         
         # delegate standard exceptions to S-mode.
-        li      t0, 0xffff
+        li      t0, 0xfdff
         csrw medeleg, t0
         li      t4, 'c'
         sb      t4, 0(t3)
@@ -35,6 +35,7 @@ _entry:
         sb      t0, 0(t3)
         
         # jump into boot entry
+        mv      a0, sp
         call boot_main
 
 spin:

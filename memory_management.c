@@ -1,5 +1,5 @@
 #include "memory_management.h"
-
+#include "platform.h"
 uintptr_t kernel_root_pt;
 uint8_t page_bitmap[BITMAP_SIZE];
 static spin_lock_t page_allocator_lock;
@@ -129,6 +129,17 @@ void map_kernel_address(pagetable_t* pt) {
         0x100,
         PTE_V | PTE_R | PTE_W
     );
+
+    // Map FPGA clint
+    #if defined(PLATFORM_FPGA)
+        map_page(
+            pt,
+            FPGA_ACLINT_MTIMER,
+            FPGA_ACLINT_MTIMER,
+            0x8000 / PAGE_SIZE,
+            PTE_V | PTE_R | PTE_W
+        );
+    #endif
 
     // Map kernel text
     map_page(pt, (uintptr_t)__text_start, (uintptr_t)__text_start, (int) (__text_end - __text_start) / PAGE_SIZE, PTE_V | PTE_R | PTE_X);

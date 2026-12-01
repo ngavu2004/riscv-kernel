@@ -27,6 +27,17 @@ void process_queue_init(void)
     );
 }
 
+void disable_machine_interrupt_from_smode(void)
+{
+    __asm__ volatile (
+        "li a7, 1\n\t"
+        "ecall"
+        :
+        :
+        : "a7", "memory"
+    );
+}
+
 process_t* find_process(int pid) {
     for (int i=0; i < PROCESS_TABLE_CAPACITY;i++) {
         process_t *p = &process_table[i];
@@ -74,6 +85,7 @@ void scheduler() {
     if (queue_is_empty(thread_queue)) {
         hart->current_thread = &NULL_THREAD;
         uart_putstr_direct("No more active threads.\n");
+        disable_machine_interrupt_from_smode();
         while (1) {
             __asm__ volatile("wfi");
         }

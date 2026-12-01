@@ -9,7 +9,7 @@ KERNEL_C := $(wildcard *.c)
 KERNEL_H := $(wildcard *.h)
 LIB_C := $(wildcard my_lib/*.c)
 LIB_H := $(wildcard my_lib/*.h)
-KERNEL_ASM := boot.S kernel_entry.S trap.S restore_context_asm.S
+KERNEL_ASM := boot.S kernel_entry.S trap.S mtrap.S restore_context_asm.S
 USER_OBJS := user1elf.o user2elf.o uart_userelf.o
 EXPERIMENT_OBJS := observed_programelf.o monitorelf.o
 

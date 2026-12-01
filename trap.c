@@ -119,7 +119,7 @@ void trap_handler(thread_context_t *frame) {
                     current_thread->timer_preemptible = !current_thread->timer_preemptible;
                     break;
                 case 10: // Exit
-                    uart_putstr("Thread exited.\n");
+                    uart_putstr("Thread exited.\r\n");
                     thread_t *thread = find_thread((uint64_t)curr_tid);
                     thread->state = EXIT;
 
@@ -145,7 +145,7 @@ void trap_handler(thread_context_t *frame) {
 
     
     
-    uart_putstr("Trap handler called\n");
+    uart_putstr("Trap handler called\r\n");
     write_sepc(frame->sepc);
     return;
 }

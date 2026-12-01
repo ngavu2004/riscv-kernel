@@ -73,6 +73,11 @@ static inline void enable_timer_machine_interrupt(void) {
     __asm__ volatile("csrs mie, %0" : : "r"(1ULL << MTIE_BIT_POS));
 }
 
+static inline void disable_machine_interrupt(void) {
+    __asm__ volatile("csrc mie, %0" : : "r"(1ULL << MTIE_BIT_POS));
+}
+
+
 static inline void enable_supervisor_interrupt(void) {
     __asm__ volatile("csrs sstatus, %0" : : "r"(1ULL << SIE_BIT_POS));
 }
@@ -147,6 +152,12 @@ static inline void clear_mpp() {
         "csrw mstatus, t0"           // Write the modified value back to mstatus
         : : : "t0", "t1"             // Clobbered registers
     );
+}
+
+static inline uint64_t read_mpp() {
+    uint64_t value;
+    __asm__ volatile("csrr %0, mstatus" : "=r"(value));
+    return (value >> MPP_BIT_POS) & 0x3;
 }
 
 static inline void set_mpp(uint64_t value) {
