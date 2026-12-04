@@ -46,10 +46,7 @@ PLATFORM_CFLAGS += -DUART0=$(UART_START) -DUART0_SIZE=$(UART_SIZE) -DMAX_HART_NU
 	-DKERNEL_BASE=$(KERNEL_BASE) -DUSER_UART=$(USER_UART)
 ARCH_CFLAGS :=
 
-ifeq ($(PLATFORM),fpga)
-    ARCH_CFLAGS := -march=rv64ima_zicsr -mabi=lp64
-endif
-
+ARCH_CFLAGS := -march=rv64ima_zicsr -mabi=lp64
 LDFLAGS = -T kernel.ld -Wl,--defsym=KERNEL_BASE=$(KERNEL_BASE)
 KERNEL_CFLAGS = $(ARCH_CFLAGS) -g -nostdlib -ffreestanding -fstack-protector-strong -mcmodel=medany $(PLATFORM_CFLAGS)
 USER_CFLAGS = $(ARCH_CFLAGS) -g -nostdlib -ffreestanding -fno-stack-protector -mcmodel=medany $(PLATFORM_CFLAGS)
@@ -108,7 +105,8 @@ user_programs.generated.h: FORCE
 	} > $@
 
 kernel.elf: $(KERNEL_ASM) $(KERNEL_C) $(LIB_C) $(LIB_H) $(KERNEL_H) kernel.ld $(USER_OBJS) $(EXPERIMENT_OBJS) $(PROGRAM_OBJS) user_programs.generated.h
-	$(CC) $(KERNEL_CFLAGS) $(LDFLAGS)  $(KERNEL_ASM) $(KERNEL_C) $(LIB_C) $(EXPERIMENT_OBJS) $(PROGRAM_OBJS) -o $@
+	$(CC) $(KERNEL_CFLAGS) $(LDFLAGS) $(KERNEL_ASM) $(KERNEL_C) $(LIB_C) \
+    $(sort $(EXPERIMENT_OBJS) $(PROGRAM_OBJS)) -o $@
 
 run: kernel.elf
 	qemu-system-riscv64 -machine virt -bios none -kernel $< -nographic

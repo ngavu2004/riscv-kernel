@@ -38,12 +38,13 @@ void hart_boot(void * boot_stack_pointer) {
     #if defined(PLATFORM_FPGA)
         // PMP NAPOT ranges must be size-aligned; this 64 KiB window contains the MTIMER range.
         enable_user_memory(FPGA_ACLINT_MTIMER & ~0xFFFFUL, 0x10000UL, 2);
+        enable_timer_machine_interrupt();
     #endif
 
     // Permit S-mode timer access on every hart.
     set_stce(1);
     enable_supervisor_time_counter();
-    enable_timer_machine_interrupt();
+   
 
     // switch to kernel root table
     switch_page_table(kernel_root_pt);
