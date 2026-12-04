@@ -109,7 +109,7 @@ kernel.elf: $(KERNEL_ASM) $(KERNEL_C) $(LIB_C) $(LIB_H) $(KERNEL_H) kernel.ld $(
     $(sort $(EXPERIMENT_OBJS) $(PROGRAM_OBJS)) -o $@
 
 run: kernel.elf
-	qemu-system-riscv64 -machine virt -bios none -kernel $< -nographic
+	qemu-system-riscv64 -machine virt -smp $(MAX_HART_NUM) -bios none -kernel $< -nographic
 
 debug: kernel.elf
 	qemu-system-riscv64 -machine virt -smp 2 -bios none -kernel $< -nographic -S -s
