@@ -34,14 +34,8 @@ A lightweight RISC-V kernel implementing user-mode monitoring, process and threa
 ## Build and run on QEMU
 
 ```bash
-# Build the kernel and user programs
-make
-
-# Run with QEMU
-make run
-
-# Start QEMU in debug mode
-make debug
+make clean
+make PLATFORM=qemu run
 ```
 
 ## Build and Run on FPGA
@@ -66,8 +60,8 @@ static const MemMapEntry cordon_memmap[] = {
 
 ```bash
 # Build the kernel and user programs
+make clean
 make PLATFORM=fpga
-
-# Run with FPGA (1 harts)
-make run
 ```
+
+Depends on the type of FPGA, you might need to convert the `kernel.elf` file to binary.
