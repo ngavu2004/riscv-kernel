@@ -37,7 +37,7 @@ A lightweight RISC-V kernel implementing user-mode monitoring, process and threa
 # Build the kernel and user programs
 make
 
-# Run with QEMU (2 harts)
+# Run with QEMU
 make run
 
 # Start QEMU in debug mode
