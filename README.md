@@ -6,19 +6,19 @@ A lightweight RISC-V kernel implementing user-mode monitoring, process and threa
 
 | Component | Files |
 |---|---|
-| Boot and Initialization | `boot.S`, `kernel_entry.S`, `kernel.c`, `boot.c` |
-| Process Management | `process.c`, `process.h` |
-| Thread Management | `thread.c`, `thread.h` |
-| CPU Scheduling | `process.c`, `timer.c`, `timer.h` |
-| Context Switching | `context_switch.c`, `context_switch.h`, `restore_context_asm.S` |
-| Trap and System Call Handling | `trap.c`, `trap.S` |
-| Memory Management | `memory_management.c`, `memory_management.h` |
-| Executable Loading | `elf.c`, `elf.h` |
-| Inter-Process Communication (IPC) | `message.c`, `message.h` |
-| UART Driver | `uart.c`, `uart.h`, `user_programs/uart_user.c`, `user_programs/uart_entry.S` |
-| Multicore Support | `hart.c`, `hart.h` |
-| Synchronization | `spinlock.h`, `memory_management.c`, `hart.c` |
-| Hardware Protection | `pmp.c`, `pmp.h`, `csr.h` |
+| Boot and initializaiton | `boot.S`, `kernel_entry.S`, `kernel.c`, `boot.c` |
+| Process management | `process.c`, `process.h` |
+| Thread management | `thread.c`, `thread.h` |
+| Scheduler | `process.c`, `timer.c`, `timer.h` |
+| Context switching | `context_switch.c`, `context_switch.h`, `restore_context_asm.S` |
+| Trap handling | `trap.c`, `trap.S` |
+| Memory management | `memory_management.c`, `memory_management.h` |
+| ELF loader | `elf.c`, `elf.h` |
+| Inter-process communication (IPC) | `message.c`, `message.h` |
+| UART | `uart.c`, `uart.h`, `user_programs/uart_user.c`, `user_programs/uart_entry.S` |
+| Multicore support | `hart.c`, `hart.h` |
+| Synchronization with spinlock| `spinlock.h`, `memory_management.c`, `hart.c` |
+| Hardware protection | `pmp.c`, `pmp.h`, `csr.h` |
 
 ## User-space programs
 
