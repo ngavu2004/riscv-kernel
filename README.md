@@ -1,58 +1,73 @@
-# RISC-V Microkernel
+# RISC-V Kernel
 
-A lightweight RISC-V kernel implementing user-mode execution, process and thread management, virtual memory, inter-process communication (IPC), timer-based scheduling, and multicore support.
+A lightweight RISC-V kernel implementing user-mode monitoring, process and thread management, virtual memory, inter-process communication, timer-based scheduling, and multicore support.
 
 ## Kernel Components
 
-| Component | Description | Source Files |
-|---|---|---|
-| Boot and Initialization | Initializes the machine, configures privilege modes, sets up kernel stacks, and starts kernel execution on each hart. | `boot.S`, `kernel_entry.S`, `kernel.c`, `boot.c` |
-| Process Management | Maintains the process table, creates processes, tracks process states, and manages process address spaces. | `process.c`, `process.h` |
-| Thread Management | Creates and manages threads, tracks thread states, and supports blocking and unblocking. | `thread.c`, `thread.h` |
-| CPU Scheduling | Schedules runnable threads using per-hart ready queues. Supports cooperative yielding and timer-based preemption. | `process.c`, `timer.c`, `timer.h` |
-| Context Switching | Saves and restores thread execution contexts, including registers and privilege state. | `context_switch.c`, `context_switch.h`, `restore_context_asm.S` |
-| Trap and System Call Handling | Handles exceptions, timer interrupts, and user system calls such as print, send, receive, yield, and exit. | `trap.c`, `trap.S` |
-| Memory Management | Implements a bitmap-based physical page allocator, Sv39 page tables, virtual-to-physical mappings, and shared memory mappings. | `memory_management.c`, `memory_management.h` |
-| Executable Loading | Parses ELF files, validates headers, allocates memory for loadable segments, and maps them into user address spaces. | `elf.c`, `elf.h` |
-| Inter-Process Communication | Implements message queues for communication between threads, including blocking and waking up threads. | `message.c`, `message.h` |
-| UART Driver | Provides kernel console output and supports moving UART operations into a dedicated user-space process. | `uart.c`, `uart.h`, `user_programs/uart_user.c`, `user_programs/uart_entry.S` |
-| Multicore Support | Maintains per-hart structures and scheduling queues, coordinates hart initialization, and enables concurrent execution. | `hart.c`, `hart.h` |
-| Synchronization | Provides spinlocks and atomic operations to protect shared kernel resources across multiple harts. | `spinlock.h`, `memory_management.c`, `hart.c` |
-| Hardware Protection | Configures physical memory protection (PMP) and privilege-level access restrictions. | `pmp.c`, `pmp.h`, `csr.h` |
+| Component | Files |
+|---|---|
+| Boot and Initialization | `boot.S`, `kernel_entry.S`, `kernel.c`, `boot.c` |
+| Process Management | `process.c`, `process.h` |
+| Thread Management | `thread.c`, `thread.h` |
+| CPU Scheduling | `process.c`, `timer.c`, `timer.h` |
+| Context Switching | `context_switch.c`, `context_switch.h`, `restore_context_asm.S` |
+| Trap and System Call Handling | `trap.c`, `trap.S` |
+| Memory Management | `memory_management.c`, `memory_management.h` |
+| Executable Loading | `elf.c`, `elf.h` |
+| Inter-Process Communication (IPC) | `message.c`, `message.h` |
+| UART Driver | `uart.c`, `uart.h`, `user_programs/uart_user.c`, `user_programs/uart_entry.S` |
+| Multicore Support | `hart.c`, `hart.h` |
+| Synchronization | `spinlock.h`, `memory_management.c`, `hart.c` |
+| Hardware Protection | `pmp.c`, `pmp.h`, `csr.h` |
 
-## User-Space Programs
+## User-space programs
 
-The kernel loads user programs as ELF executables and runs them in user mode.
+- `user_programs/`: Example user programs and the user-space UART driver
+- `experiment_monitor/`: User-space memory monitoring experiment, including the observed program and monitor.
 
-- `user_programs/`: Contains sample user applications and the user-space UART driver.
-- `experiment_monitor/`: Contains the memory monitoring experiment, including:
-  - `monitor.c` and `monitor.S`: User-space monitoring program.
-  - `observed_program.c` and `observed_program.S`: Program whose memory is monitored.
-  - Corresponding linker scripts define each program's memory layout.
+## Other files
 
-## Supporting Files
+- `my_lib/`: Supporting library code.
+- `kernel.ld`: Kernel linker script.
+- `Makefile`: Build, run, and debug targets.
 
-- `my_lib/`: Custom utility implementations and data structures used by the kernel.
-- `kernel.ld`: Kernel linker script defining the kernel memory layout.
-- `Makefile`: Builds the kernel and user-space ELF executables, embeds user programs into the kernel, and provides QEMU run and debug targets.
-
-## Building and Running
-
-Build the kernel:
+## Build and run on QEMU
 
 ```bash
+# Build the kernel and user programs
 make
-```
 
-Run using QEMU:
-
-```bash
+# Run with QEMU (2 harts)
 make run
-```
 
-Start QEMU in debug mode:
-
-```bash
+# Start QEMU in debug mode
 make debug
 ```
 
+## Build and Run on FPGA
+
+This is the memory layout of the FPGA I used:
+```
+static const MemMapEntry cordon_memmap[] = {
+    [CORDON_MROM]     = { 0x00001000,    0x0f000 }, /* reset vector ROM /
+    [CORDON_BRAM]     = { 0x00000000,   0x40000 }, / 256 KB on-chip SRAM /
+    [CORDON_UART]     = { 0x000C0000,    0x1000 }, / custom UART /
+    [CORDON_NMU_D]    = { 0x000C1000,    0x2000 }, / D-side NMU + LED /
+    [CORDON_NMU_I]    = { 0x000C3000,    0x2000 }, / I-side NMU /
+    [CORDON_DMAGUARD] = { 0x000C5000,    0x1000 }, / DMA guard /
+    [CORDON_SW_INTR]  = { 0x02000000,    0x4000 }, / ACLINT SWI (MSIP) /
+    [CORDON_CLINT]    = { 0x02004000,    0x8000 }, / ACLINT MTIMER /
+    [CORDON_FLASH]    = { 0x30000000, 0x10000000 }, / NOR Flash /
+    [CORDON_PLIC]     = { 0x0C000000,  0x600000 }, / PLIC /
+    [CORDON_VIRTIO]   = { 0x10001000,    0x1000 }, / per transport /
+    [CORDON_DRAM]     = { 0x40000000,        0x0 }, / DDR3 (size from -m) */
+};
+```
+
+```bash
+# Build the kernel and user programs
+make PLATFORM=fpga
+
+# Run with FPGA (1 harts)
+make run
+```
